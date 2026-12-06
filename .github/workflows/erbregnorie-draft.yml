@@ -37,7 +37,7 @@ jobs:
 
       - name: "Update the Project"
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ secrets.PERSONAL_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           dry_run_flag=""
