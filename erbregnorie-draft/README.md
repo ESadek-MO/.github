@@ -1,10 +1,10 @@
-# Erbregnorie Draft
+# Erbregnorie Draft (User Version)
 
-Proof-of-concept board sync for ESadek-MO. Same logic as erbregnorie but hardcoded to sync ESadek-MO repositories to an ESadek-MO project board.
+Proof-of-concept board sync for personal GitHub accounts. Syncs all your personal repositories to a personal project board.
 
 ## What it does
 
-- **Fetches** all open issues and PRs from every ESadek-MO repository
+- **Fetches** all open issues and PRs from every repository you own
 - **Adds new items** to the board's `Backlog` status
 - **Prioritizes** items tagged with `Scheduling: Scheduled` → moves them to `Prioritised Backlog`
 - **Skips** items already on the board (minimal API calls)
@@ -34,7 +34,7 @@ The workflow `erbregnorie-draft.yml` is manual dispatch only. Go to Actions > Er
 
 ## Board setup (one-time)
 
-Create two single-select fields on your ESadek-MO project:
+Create two single-select fields on your personal project:
 
 1. **`Status`** with options:
    - Backlog
@@ -53,11 +53,17 @@ If these fields are missing or named differently, the sync will error out with a
 ## Hardcoded values
 
 This version is hardcoded to:
-- **Organization:** ESadek-MO
+- **User:** ESadek-MO
 - **Project number:** 1
 
 To change these, edit the top of `update_project.py`:
 ```python
-ORG = "ESadek-MO"
+USER = "ESadek-MO"
 PROJECT_NUMBER = 1
 ```
+
+## Differences from organization version
+
+- Queries personal user repositories instead of organization repositories
+- Works with personal GitHub accounts
+- Uses `user(login:)` queries instead of `organization(login:)`

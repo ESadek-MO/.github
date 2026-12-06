@@ -22,8 +22,8 @@ import sys
 import time
 from typing import Callable, Iterator, Optional
 
-ORG = "ESadek-MO"
-# The last part of the project URL: https://github.com/orgs/ESadek-MO/projects/1
+USER = "ESadek-MO"
+# The last part of the project URL: https://github.com/users/ESadek-MO/projects/1
 PROJECT_NUMBER = 1
 STATUS_FIELD = "Status"
 BACKLOG = "Backlog"
@@ -147,8 +147,8 @@ def paginate(run: Runner, query: str, variables: dict,
 # Queries.
 
 PROJECT_QUERY = """
-query Project($org: String!, $number: Int!) {
-  organization(login: $org) {
+query Project($user: String!, $number: Int!) {
+  user(login: $user) {
     projectV2(number: $number) {
       id
       fields(first: 50) {
@@ -162,9 +162,9 @@ query Project($org: String!, $number: Int!) {
 """
 
 REPOS_QUERY = """
-query Repos($org: String!, $cursor: String) {
-  organization(login: $org) {
-    repositories(first: 100, after: $cursor) {
+query Repos($user: String!, $cursor: String) {
+  user(login: $user) {
+    repositories(first: 100, after: $cursor, isFork: false) {
       nodes { name isArchived }
       pageInfo { hasNextPage endCursor }
     }
@@ -251,12 +251,12 @@ def _single_select_field(project: dict, name: str) -> Optional[dict]:
     )
 
 
-def resolve_project(run: Runner, org: str, number: int) -> Project:
+def resolve_project(run: Runner, user: str, number: int) -> Project:
     """Look up the project's node ID and Status options, checking the board setup."""
-    data = run(PROJECT_QUERY, {"org": org, "number": number})
-    project = data["organization"]["projectV2"]
+    data = run(PROJECT_QUERY, {"user": user, "number": number})
+    project = data["user"]["projectV2"]
     if project is None:
-        raise ValueError(f"Project {org}/{number} not found (or no access).")
+        raise ValueError(f"Project {user}/{number} not found (or no access).")
 
     required = {
         STATUS_FIELD: (BACKLOG, PRIORITISED_BACKLOG),
@@ -280,19 +280,19 @@ def resolve_project(run: Runner, org: str, number: int) -> Project:
     return Project(project["id"], status["id"], options)
 
 
-def fetch_repo_names(run: Runner, org: str) -> list:
-    nodes = paginate(run, REPOS_QUERY, {"org": org},
-                     ("organization", "repositories"))
+def fetch_repo_names(run: Runner, user: str) -> list:
+    nodes = paginate(run, REPOS_QUERY, {"user": user},
+                     ("user", "repositories"))
     return [n["name"] for n in nodes if not n["isArchived"]]
 
 
-def fetch_open_items(run: Runner, org: str, repo: str) -> list:
+def fetch_open_items(run: Runner, user: str, repo: str) -> list:
     items = []
     for query, key, kind in (
         (ISSUES_QUERY, "issues", "Issue"),
         (PULL_REQUESTS_QUERY, "pullRequests", "PR"),
     ):
-        nodes = paginate(run, query, {"org": org, "repo": repo},
+        nodes = paginate(run, query, {"org": user, "repo": repo},
                          ("repository", key))
         items.extend(OpenItem(n["id"], repo, kind, n["number"]) for n in nodes)
     return items
@@ -366,13 +366,13 @@ def _set_status(run: Runner, project: Project, item_id: str, option: str) -> Non
 
 def sync(run: Runner, dry_run: bool = False, pause: float = 1.0) -> SyncResult:
     result = SyncResult()
-    project = resolve_project(run, ORG, PROJECT_NUMBER)
-    logging.info(f"Project {ORG}/{PROJECT_NUMBER} resolved: {project.id}")
+    project = resolve_project(run, USER, PROJECT_NUMBER)
+    logging.info(f"Project {USER}/{PROJECT_NUMBER} resolved: {project.id}")
 
     open_items = []
-    for repo in fetch_repo_names(run, ORG):
+    for repo in fetch_repo_names(run, USER):
         try:
-            repo_items = fetch_open_items(run, ORG, repo)
+            repo_items = fetch_open_items(run, USER, repo)
         except RateLimitedError:
             raise
         except GraphQLError as exc:
