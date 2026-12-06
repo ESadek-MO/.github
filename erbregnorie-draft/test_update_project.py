@@ -86,12 +86,12 @@ class FakeGitHub:
         return getattr(self, "_" + op)(variables)
 
     def _Project(self, v):
-        return {"organization": {"projectV2": {
+        return {"user": {"projectV2": {
             "id": "PVT_x", "fields": {"nodes": self.fields}}}}
 
     def _Repos(self, v):
         nodes = [{"name": n, "isArchived": a} for n, a in self.repos]
-        return {"organization": {"repositories": page(nodes)}}
+        return {"user": {"repositories": page(nodes)}}
 
     def _items(self, v, kind, key):
         if v["repo"] in self.fail_repos:
