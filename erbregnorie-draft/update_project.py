@@ -24,7 +24,7 @@ from typing import Callable, Iterator, Optional
 
 USER = "ESadek-MO"
 # The last part of the project URL: https://github.com/users/ESadek-MO/projects/1
-PROJECT_NUMBER = 1
+PROJECT_NUMBER = 6
 STATUS_FIELD = "Status"
 BACKLOG = "Backlog"
 PRIORITISED_BACKLOG = "Prioritised Backlog"
